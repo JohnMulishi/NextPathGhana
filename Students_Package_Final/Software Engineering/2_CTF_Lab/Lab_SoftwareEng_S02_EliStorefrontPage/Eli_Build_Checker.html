@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eli Build Checker &middot; Next Path Ghana</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F4F6FA;color:#1B2434;
+  font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+  font-size:15px;line-height:1.6}
+.wrap{max-width:900px;margin:0 auto;padding:26px 18px 60px}
+header{background:#0F2044;color:#fff;border-radius:14px;padding:22px 24px;
+  margin-bottom:22px}
+header .k{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:#C9A227;font-weight:700}
+header h1{margin:8px 0 4px;font-size:23px;line-height:1.25}
+header p{margin:0;color:#C6CFDE;font-size:14px}
+h2{font-size:17px;margin:24px 0 10px;color:#0F2044}
+.note{background:#FCF9F0;border:1px solid #E8DCB5;border-left:5px solid #C9A227;
+  border-radius:10px;padding:16px 18px;margin-bottom:18px;font-size:14.5px}
+textarea{width:100%;height:280px;padding:13px;border:1px solid #C4CCDB;
+  border-radius:10px;font-family:ui-monospace,Consolas,monospace;
+  font-size:13px;line-height:1.5;background:#fff}
+button{margin-top:16px;background:#0F2044;color:#fff;border:0;
+  border-radius:10px;padding:13px 26px;font-size:15px;font-weight:700;
+  cursor:pointer}
+button:disabled{background:#AEB6C4;cursor:not-allowed}
+.box{border-radius:12px;padding:18px 20px;margin-top:20px;font-size:14.5px}
+.box .h{display:block;font-weight:700;font-size:16px;margin-bottom:7px}
+.good{background:#EAF6EE;border:1px solid #A9D6BB}
+.hint2{background:#FCF9F0;border:1px solid #E8DCB5}
+.stop{background:#FDEEEE;border:1px solid #F0BEBE}
+.tok{margin-top:14px;background:#fff;border:2px dashed #0F2044;
+  border-radius:10px;padding:14px;text-align:center;font-family:monospace;
+  font-size:21px;letter-spacing:.10em;font-weight:700;color:#0F2044}
+ol.reqs{margin:6px 0 0 20px;padding:0;font-size:14px;color:#3A4454}
+ol.reqs li{margin-bottom:3px}
+.free{margin-top:24px;font-size:13px;color:#5D6675;background:#EEF1F6;
+  border-radius:10px;padding:14px 16px}
+footer{margin-top:30px;font-size:12px;color:#77808F;text-align:center}
+#stage{position:absolute;left:-9999px;top:0;width:900px;height:600px;
+  border:0}
+</style></head><body><div class="wrap">
+
+<header>
+  <div class="k">Next Path Ghana &middot; Build-Based CTF</div>
+  <h1>The Eli Build Checker</h1>
+  <p>Session 2 &middot; Software Engineering &middot; it reads what your page
+    actually became</p>
+</header>
+
+<div class="note">
+  <b>This does not mark your effort and it does not mark resemblance.</b>
+  It opens your page the way a browser does and looks at what actually
+  rendered &mdash; the real structure, and the colours your styling really
+  produced. A page that only looks about right will not pass, and that is
+  the honest standard of the work you are training for.<br><br>
+  <b>It checks eight things, and it stops at the first one that fails.</b>
+  Fix that one, paste again. There is no limit on attempts and nothing is
+  deducted for a wrong one.
+</div>
+
+<h2>Paste your finished page</h2>
+<p style="font-size:14px;color:#3A4454;margin:0 0 8px">Open your
+  <b>storefront.html</b> in your text editor, select everything
+  (Ctrl+A), copy it (Ctrl+C), and paste it in the box below. Nothing is
+  uploaded &mdash; this all happens inside your own browser.</p>
+<textarea id="src" spellcheck="false"
+  placeholder="paste the whole of your page here, starting with &lt;!doctype html&gt;"></textarea>
+<button id="go" disabled>Check my page</button>
+<div id="out"></div>
+<iframe id="stage" sandbox="allow-same-origin"></iframe>
+
+<div class="free">Everything here runs in your browser, from files on your
+  own computer. Nothing is uploaded and nothing is recorded. Any javascript
+  inside the page you paste is blocked from running, so nothing you paste
+  can affect this checker.</div>
+
+<footer>Next Path Ghana &middot; nextpathghana.org<br>
+  Lab software by Nsesa Technologies Ltd &middot; nsesatech.com</footer>
+</div>
+
+<script>
+
+// SHA-256 in plain JavaScript, because crypto.subtle does not exist on a
+// file:// page. Returns an array of 32 bytes.
+function sha256bytes(str){
+  var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,
+  0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,
+  0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,
+  0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+  0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,
+  0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,
+  0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,
+  0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+  0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,
+  0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,
+  0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,
+         0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  // UTF-8 encode
+  var b=[],i,c;
+  for(i=0;i<str.length;i++){
+    c=str.charCodeAt(i);
+    if(c<0x80){b.push(c);}
+    else if(c<0x800){b.push(0xc0|(c>>6),0x80|(c&63));}
+    else{b.push(0xe0|(c>>12),0x80|((c>>6)&63),0x80|(c&63));}
+  }
+  var bitLen=b.length*8;
+  b.push(0x80);
+  while(b.length%64!==56){b.push(0);}
+  for(i=7;i>=0;i--){b.push((bitLen/Math.pow(2,8*i))&0xff);}
+  function rotr(x,n){return (x>>>n)|(x<<(32-n));}
+  var w=new Array(64),a,bb,cc,dd,e,f,g,h,t1,t2,j;
+  for(i=0;i<b.length;i+=64){
+    for(j=0;j<16;j++){
+      w[j]=(b[i+4*j]<<24)|(b[i+4*j+1]<<16)|(b[i+4*j+2]<<8)|b[i+4*j+3];
+    }
+    for(j=16;j<64;j++){
+      var s0=rotr(w[j-15],7)^rotr(w[j-15],18)^(w[j-15]>>>3);
+      var s1=rotr(w[j-2],17)^rotr(w[j-2],19)^(w[j-2]>>>10);
+      w[j]=(w[j-16]+s0+w[j-7]+s1)|0;
+    }
+    a=H[0];bb=H[1];cc=H[2];dd=H[3];e=H[4];f=H[5];g=H[6];h=H[7];
+    for(j=0;j<64;j++){
+      var S1=rotr(e,6)^rotr(e,11)^rotr(e,25);
+      var ch=(e&f)^((~e)&g);
+      t1=(h+S1+ch+K[j]+w[j])|0;
+      var S0=rotr(a,2)^rotr(a,13)^rotr(a,22);
+      var mj=(a&bb)^(a&cc)^(bb&cc);
+      t2=(S0+mj)|0;
+      h=g;g=f;f=e;e=(dd+t1)|0;dd=cc;cc=bb;bb=a;a=(t1+t2)|0;
+    }
+    H[0]=(H[0]+a)|0;H[1]=(H[1]+bb)|0;H[2]=(H[2]+cc)|0;H[3]=(H[3]+dd)|0;
+    H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+  }
+  var out=[];
+  for(i=0;i<8;i++){
+    out.push((H[i]>>>24)&0xff,(H[i]>>>16)&0xff,(H[i]>>>8)&0xff,H[i]&0xff);
+  }
+  return out;
+}
+function toHex(bytes){
+  var s="",i;
+  for(i=0;i<bytes.length;i++){s+=("0"+(bytes[i]&0xff).toString(16)).slice(-2);}
+  return s;
+}
+function sha256hex(str){return toHex(sha256bytes(str));}
+
+
+function decodeDiag(hex, canon){
+  var key = sha256bytes(canon), out = "", i;
+  for (i = 0; i < hex.length; i += 2){
+    var b = parseInt(hex.substr(i,2),16) ^ key[(i/2) % key.length];
+    out += String.fromCharCode(b);
+  }
+  try { return JSON.parse(decodeURIComponent(escape(out))); }
+  catch (e) { return null; }
+}
+
+
+var TOKEN_CIPHER = "2c6e675a049acf5b";
+var TOKEN_SHA = "3a17f571e27ff38cef8113613a59991d8b4fb7ae9979009f18c3a2ada747d26b";
+var DIAG = {"20aae7573032b7dc87fe3939f874cc8571a7d10330c5bbc45a3f3e77e33cdf88": "7b88a2215540cea8ef97575ed81dbfa503ceb66b44e5debc395a4e03c348b7ed00c59533554099feabde1b609701bea501c6b66610acc8e4384a571b971cbce752d88234445ecefca1935d588b1cf7a505cfb42343b1c9b1394b4b058610fffc48cfc7205f40d3b5e99919589610ece71ed3b92353aad7ab2f4d4d578250b3a84dcb9334581c9788ef9b195f9102a9a518d3b46e43e5dab63f1f5719c348b7ed00c59533554097a8ef9b195d9900ada517cebd6610addab42a5a5004c348b0a84cc394231046dfb9eade5057d648aef74f9bb3710e97dea53e1f4a1f861cacf845c98e315951d6a8ee9157199913adec1f87be6d10add4b37a4b5612c35faafb54c58a324212c0bde98a4a198c1ca9e851d4be7144a0dfea7a6b5612c358befc418a813e5c5797bbee885c4ad80da3f051d0b96244e5c2ab2f1f50128658fffc4f8a9038425997b5f3de564c8c4fecec0587b56c55b69baa354b1e108a4abaa859c59277445ad2fce6904a4e9d06e2a72c", "157214c3978af3e887d4c90a8c189af51bd33c119cda15e051f94656f655ca39": "4e5051b5f2f88a9cefbda76dac71e9d569ba5b79e8fa7098329c3622d621a25c351d66a7f2f8dfc8e6baad2af577efd568bc4e65f9be358228d9323e9375bd4b7a1c73e3e3e29a86e0faeb26ac3ac39a6ea11c61fdbd70c0388a6634833ca64d35117bb1e5ef909cebade72ad577efd573b24a74bca97a92259c2276823daf19791b67b7b7ac9e8ce6a7a131ac79f68573b25e74e8b376813d953f78d601a25c350164a6f4e39581e4b5bd63e376ba9468b84f31fab567c030d9223f9033af4b701c60e3f8f8978df5bda76da038fb9b7ff34879f9fa7181259866309f39af197d1367e3f6aa808de4bba76eac7bf5996ebe5231fab567c0348127358239b319611a75b7b7f89689f4bba724ae45", "e86464446152f409403ec7bbb5e02e825a72c27a7ab40073b97754687f30945f": "b346213204208d7d2857a9dc95895da2281ba5120e982012d713741c1755b4309a000136413b8729354eb4d2d1850ee63505ac5458982051e01821480c5fe62b8d00442618728061251eb5d2d2885aa2391dae0f17da2012d713741c1755fa7f981110640826d47d285be7ccc78f40e57a05a3035ac1705d992531091b10e0378d44173404319d6f295da6cfdc8f40a2351ca11f5ad96f01dc4d74010b10e73e91174433093b9761605ba9df959446e77a11b7090edb6d16cb5723091144e77f8e0d1637157cd654"};
+var H = {"title": "169c05283bc66cc37e2a240e997a0789f1aa001b309a1950e07a3adca21147f8", "h1": "1428f84f20cd782c3521bafd0623ecaab1a90e05e87cdf39c1e8c08317f52f04", "p": "d91e3de798f95156aea446896883c55a62eaca78e92795cdbdf76be443eb84c4", "items": "0ac03b8370fa896307553c7609a65cd46c42430e35750f84da5127f956ddc054", "bg": "de7199a4c7189656c894ffccfe195edd0a75d6db6dba4a45dbbbbda0f1f85da6", "h1colour": "c495e254e52997c766c1edd00e024721e7734ee1c37099741f5fbfa5e9782b1e"};
+var MSG = {"title": ["The page has a title &mdash; not yet.", "Your page has no title, or the title is not the one the specification asked for. The title is not something you see on the page itself &mdash; it lives in the head, and the browser shows it on the tab. Check the specification again for the exact words."], "h1": ["There is exactly one main heading, with the right words &mdash; not yet.", "Your page needs exactly one main heading, and its words must match the specification exactly. More than one main heading is also wrong: a page has one. Check the spelling and the capitals."], "p": ["A paragraph carries the tagline &mdash; not yet.", "The tagline is missing from your page, or it does not match. It belongs in a paragraph, and it must read exactly as the specification gives it &mdash; including the full stop."], "ul": ["There is a list with exactly five items &mdash; not yet.", "Your page needs one list, and that list needs exactly five items &mdash; one per product. Count what actually appears on the page, not what you think you typed. An item left unclosed often disappears entirely."], "items": ["The five items read correctly, in the right order &mdash; not yet.", "Your list has five items, but they are not what the specification asked for. Two things to check, in this order. First the wording of each line &mdash; the specification gives the exact shape. <b>Look closely at the dash</b>: a word processor will quietly turn the short one you typed into a longer one, and they are different characters even though they look almost the same. If you wrote this in Word or Google Docs rather than a plain text editor, that is very likely what has happened. Then the ORDER: the specification tells you how the customer wants them sorted, and the data file tells you what you need to work that out. Nobody has given you the finished order."], "stylein": ["The styling lives in the head &mdash; not yet.", "The browser cannot find your styling where it is looking. A style block belongs inside the head of the page, not after the content. This is the single most common reason a beginner's styling does nothing at all &mdash; nothing is misspelt, it is simply in the wrong place."], "bg": ["The page background is the right colour &mdash; not yet.", "The page background is not the colour the specification asked for. Check the colour code character by character, including the hash at the front, and check that the rule is aimed at the whole page."], "h1colour": ["The heading is the right colour &mdash; not yet.", "Your heading is not the colour the specification asked for. Check the colour code, and check that the rule is aimed at the heading and not at something around it."]};
+
+function xorHex(hex, key){
+  var out = "", i;
+  for (i = 0; i < hex.length; i += 2){
+    var b = parseInt(hex.substr(i,2),16) ^ key[(i/2) % key.length];
+    out += ("0" + (b & 0xff).toString(16)).slice(-2);
+  }
+  return out;
+}
+function norm(s){ return String(s == null ? "" : s).replace(/\s+/g," ").trim(); }
+
+var src = document.getElementById("src");
+var go = document.getElementById("go");
+src.addEventListener("input", function(){
+  go.disabled = src.value.trim().length < 20;
+});
+
+function fail(id){
+  document.getElementById("out").innerHTML =
+    '<div class="box stop"><span class="h">' + MSG[id][0] + '</span>'
+    + MSG[id][1] + '<br><br>Fix that one thing and paste again. Everything '
+    + 'before it is already right.</div>';
+}
+
+go.addEventListener("click", function(){
+  var f = document.getElementById("stage");
+  /* A fresh frame each time. Reusing one lets a previous attempt's DOM
+     survive and pass a check the new page would fail. */
+  var fresh = f.cloneNode(false);
+  f.parentNode.replaceChild(fresh, f);
+  fresh.onload = function(){ setTimeout(function(){ inspect(fresh); }, 60); };
+  fresh.srcdoc = src.value;
+});
+
+function inspect(f){
+  var d;
+  try { d = f.contentDocument; } catch (e) { d = null; }
+  if (!d || !d.body){
+    document.getElementById("out").innerHTML =
+      '<div class="box stop"><span class="h">Nothing rendered.</span>'
+      + 'The browser could not make a page out of what you pasted. Check '
+      + 'that you copied the whole file, from the very first line to the '
+      + 'very last.</div>';
+    return;
+  }
+
+  var title = norm(d.title);
+  if (sha256hex(title) !== H.title) return fail("title");
+
+  var h1s = d.querySelectorAll("h1");
+  if (h1s.length !== 1) return fail("h1");
+  var heading = norm(h1s[0].textContent);
+  if (sha256hex(heading) !== H.h1) return fail("h1");
+
+  var ps = d.querySelectorAll("p"), hasTag = false, i;
+  for (i = 0; i < ps.length; i++){
+    if (sha256hex(norm(ps[i].textContent)) === H.p){ hasTag = true; break; }
+  }
+  if (!hasTag) return fail("p");
+
+  var uls = d.querySelectorAll("ul");
+  if (uls.length !== 1) return fail("ul");
+  var lis = uls[0].querySelectorAll("li");
+  if (lis.length !== 5) return fail("ul");
+
+  var items = [];
+  for (i = 0; i < lis.length; i++){ items.push(norm(lis[i].textContent)); }
+  var joined = items.join("~");
+
+  /* The style must be in the head. Checked BEFORE the colours, so a
+     student whose stylesheet is in the wrong place is told that, rather
+     than being told twice that a colour is wrong. */
+  if (!d.head || d.head.querySelectorAll("style,link[rel=stylesheet]").length === 0){
+    return fail("stylein");
+  }
+
+  /* THE EFFECTIVE PAGE BACKGROUND, not the body's.
+     A student who writes html{...} instead of body{...} produces a page
+     that LOOKS exactly right -- the colour propagates to the canvas --
+     while getComputedStyle(body).backgroundColor stays transparent. The
+     first version of this checker refused that page, which would have
+     failed the student who knew MORE about how backgrounds work. That
+     is the same defect the Offensive lab shipped and had to replace.
+     So: whichever element actually carries the colour is the answer,
+     because the requirement is about the page, not about a selector. */
+  var bg = norm(getComputedStyle(d.body).backgroundColor);
+  if (bg === "rgba(0, 0, 0, 0)" || bg === "transparent"){
+    bg = norm(getComputedStyle(d.documentElement).backgroundColor);
+  }
+  var col = norm(getComputedStyle(h1s[0]).color);
+
+  if (sha256hex(joined) !== H.items){
+    /* The order is the one place a student can have done every scrap of
+       the work and still be told no, so it is diagnosed by name where we
+       can recognise the mistake. */
+    var canonWrong = [title, heading, joined, bg, col, items.length].join("|");
+    var sealed = DIAG[sha256hex(canonWrong)];
+    if (sealed){
+      var hit = decodeDiag(sealed, canonWrong);
+      if (hit){
+        document.getElementById("out").innerHTML =
+          '<div class="box hint2"><span class="h">' + hit[0] + '</span>'
+          + hit[1] + '</div>';
+        return;
+      }
+    }
+    return fail("items");
+  }
+
+  if (sha256hex(bg) !== H.bg) return fail("bg");
+  if (sha256hex(col) !== H.h1colour) return fail("h1colour");
+
+  var canon = [title, heading, joined, bg, col, items.length].join("|");
+  var plain = xorHex(TOKEN_CIPHER, sha256bytes(canon));
+  if (sha256hex(plain) === TOKEN_SHA){
+    document.getElementById("out").innerHTML =
+      '<div class="box good"><span class="h">All eight requirements '
+      + 'met.</span>Your page is not close to right &mdash; it <b>is</b> '
+      + 'right. The structure, the wording, the order and both colours all '
+      + 'came out the way the specification asked for, and the browser '
+      + 'agrees.<br>That is the standard this work is judged by for the '
+      + 'rest of your life, and you have just met it on your first '
+      + 'page.<br>Submit the code below on eval.nextpathghana.org.'
+      + '<div class="tok">' + plain + '</div></div>';
+    return;
+  }
+  fail("h1colour");
+}
+</script>
+</body></html>

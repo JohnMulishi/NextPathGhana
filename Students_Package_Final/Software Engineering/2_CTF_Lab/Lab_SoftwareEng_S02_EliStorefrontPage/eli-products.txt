@@ -1,0 +1,9 @@
+# EliMart - what we sell
+# One product per line: name, price in GHS.
+# The order below is the order they were entered in.
+
+Rice,60
+Sachet Water,5
+Cooking Oil,95
+Milo,35
+Sugar,22

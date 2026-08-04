@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eli Build Desk &middot; Next Path Ghana</title>
+<style>
+ :root{--navy:#0F2044;--gold:#F5C842;--dgold:#C49A1A;--ink:#1a1a1a;--grey:#EEF1F6;
+       --green:#1F7A48;--lgreen:#E8F4ED;--red:#B83232;--lred:#FBEDED;--lgold:#FBF3D3;}
+ *{box-sizing:border-box}
+ body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+      background:#F4F6FA;color:var(--ink)}
+ header{background:var(--navy);color:#fff;padding:12px 20px;display:flex;
+        align-items:center;gap:14px;border-bottom:3px solid var(--gold)}
+ header img{height:36px}
+ header .t1{font-size:11px;letter-spacing:.16em;color:var(--gold);font-weight:700}
+ header .t2{font-size:16px;font-weight:600}
+ header .right{margin-left:auto;font-size:12px;color:#C6CAD6;text-align:right}
+ .wrap{max-width:820px;margin:0 auto;padding:20px 16px 40px}
+ .card{background:#fff;border:1px solid #dde3ee;border-radius:10px;margin-bottom:16px;
+       overflow:hidden}
+ .card h2{margin:0;background:var(--grey);border-bottom:1px solid #dde3ee;
+          padding:11px 16px;font-size:13.5px;color:var(--navy);letter-spacing:.03em}
+ .card .body{padding:16px}
+ p{line-height:1.6;margin:0 0 10px;font-size:14px}
+ .muted{color:#6b7280;font-size:13px}
+ label{display:block;font-size:13px;color:#4b5563;margin:10px 0 5px;font-weight:600}
+ input[type=text]{width:100%;padding:11px 13px;border:1px solid #c3cad8;border-radius:7px;
+                  font-family:Consolas,monospace;font-size:17px;letter-spacing:.04em}
+ button{background:var(--navy);color:#fff;border:0;border-radius:7px;padding:11px 20px;
+        font-size:14px;font-weight:600;cursor:pointer;margin-top:11px}
+ button:hover{background:#17306a}
+ .out{margin-top:14px;border-radius:8px;padding:14px;display:none;font-size:14px;
+      line-height:1.6}
+ .out.show{display:block}
+ .out.good{background:var(--lgreen);border-left:4px solid var(--green)}
+ .out.bad{background:var(--lred);border-left:4px solid var(--red)}
+ .out.warn{background:var(--lgold);border-left:4px solid var(--dgold)}
+ .out .hd{font-weight:700;margin-bottom:6px}
+ .out.good .hd{color:var(--green)} .out.bad .hd{color:var(--red)}
+ .out.warn .hd{color:#8a6d10}
+ .code{font-family:Consolas,monospace;font-size:24px;font-weight:700;color:var(--navy);
+       background:var(--lgold);border:2px dashed var(--dgold);border-radius:8px;
+       padding:14px;margin:12px 0;text-align:center;letter-spacing:.08em;user-select:all}
+ ol{padding-left:20px;line-height:1.75;font-size:14px}
+ footer{background:var(--navy);color:#C6CAD6;font-size:12px;padding:12px 20px;
+        text-align:center}
+ footer b{color:#fff}
+</style></head><body>
+<header>
+  <img src="data:image/png;base64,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" alt="Next Path Ghana">
+  <div><div class="t1">NEXT PATH GHANA &middot; BUILD-BASED CTF</div>
+       <div class="t2">Eli Build Desk &mdash; check your reference</div></div>
+  <div class="right">Software Engineering<br>Session 1</div>
+</header>
+<div class="wrap">
+
+<div class="card"><div class="body">
+  <p><b>This desk does not find anything for you.</b> It will not open the portal
+  page and it will not tell you where to look. It takes the deploy reference
+  <i>you</i> assembled and tells you whether it is right &mdash; and if it is not,
+  what is wrong with it.</p>
+  <p class="muted">Everything happens inside this page, on your own computer. No
+  internet needed and nothing is sent anywhere.</p>
+</div></div>
+
+<div class="card">
+  <h2>CHECK YOUR DEPLOY REFERENCE</h2>
+  <div class="body">
+    <p>Type the three segments joined together, in the order a request travels
+    through an application.</p>
+    <label for="ref">Deploy reference</label>
+    <input type="text" id="ref" placeholder="type the joined reference"
+           autocomplete="off" onkeydown="if(event.key==='Enter')check()">
+    <button onclick="check()">Check my reference</button>
+    <div class="out" id="out"></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>IF YOU ARE STUCK</h2>
+  <div class="body">
+    <ol>
+      <li>Open <b>Eli_Staff_Portal.html</b> in your browser.</li>
+      <li>Right-click anywhere on the page and choose <b>View Page Source</b>
+          (or press <b>Ctrl&nbsp;+&nbsp;U</b>).</li>
+      <li>Read it from the top. The parts you are looking for are inside
+          <b>comments</b> &mdash; the blocks that begin
+          <span style="font-family:Consolas">&lt;!--</span> and end
+          <span style="font-family:Consolas">--&gt;</span>. A comment is a note
+          a developer leaves for other developers; the browser ignores it
+          completely, which is why none of it appears on the page.</li>
+      <li>There are <b>three</b> segments. Each one is labelled with the part of
+          the application it belongs to.</li>
+      <li>Join them with <b>nothing</b> in between &mdash; no spaces, no dashes.</li>
+    </ol>
+    <p class="muted">The order is not written down anywhere. It is the order you
+    were taught: think about where a request starts, where it goes to have its
+    rules applied, and what it reaches into last.</p>
+  </div>
+</div>
+</div>
+<footer>Next Path Ghana &middot; <b>nextpathghana.org</b> &nbsp;|&nbsp;
+  Powered by <b>Nsesa Technologies Ltd</b> &mdash; nsesatech.com</footer>
+
+<script>
+/* SHA-256, inlined: crypto.subtle does not exist on file:// pages. */
+function sha256(ascii){
+ function rr(v,a){return(v>>>a)|(v<<(32-a));}
+ var mm=Math.pow,mx=mm(2,32),i,j,res='',words=[],asciiBitLength=ascii.length*8;
+ var hash=sha256.h=sha256.h||[],k=sha256.k=sha256.k||[],primeCounter=k.length;
+ var isComposite={};
+ for(var cand=2;primeCounter<64;cand++){
+   if(!isComposite[cand]){
+     for(i=0;i<313;i+=cand)isComposite[i]=cand;
+     hash[primeCounter]=(mm(cand,.5)*mx)|0;
+     k[primeCounter++]=(mm(cand,1/3)*mx)|0;
+   }
+ }
+ ascii+='\x80';
+ while(ascii.length%64-56)ascii+='\x00';
+ for(i=0;i<ascii.length;i++){
+   j=ascii.charCodeAt(i);
+   if(j>>8)return;
+   words[i>>2]|=j<<((3-i)%4)*8;
+ }
+ words[words.length]=(asciiBitLength/mx)|0;
+ words[words.length]=asciiBitLength;
+ for(j=0;j<words.length;){
+   var w=words.slice(j,j+=16),oldHash=hash;
+   hash=hash.slice(0,8);
+   for(i=0;i<64;i++){
+     var w15=w[i-15],w2=w[i-2];
+     var a=hash[0],e=hash[4];
+     var temp1=hash[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&hash[5])^(~e&hash[6]))+k[i]+
+       (w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+
+       (rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+     var temp2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+     hash=[(temp1+temp2)|0].concat(hash);
+     hash[4]=(hash[4]+temp1)|0;
+   }
+   for(i=0;i<8;i++)hash[i]=(hash[i]+oldHash[i])|0;
+ }
+ for(i=0;i<8;i++){
+   for(j=3;j+1;j--){
+     var b=(hash[i]>>(j*8))&255;
+     res+=((b<16)?0:'')+b.toString(16);
+   }
+ }
+ return res;
+}
+
+var DIAG = {"03f061074f366ae95f916e2613bca303b749252a4320fb92d15cd9b16a9ca0be": ["That is one segment out of three.", "You have found the <b>frontend</b> segment &mdash; the part running in your browser. An application has three parts, and there is one segment commented into each of them. Keep reading the source: the other two are in there, each labelled with the part it belongs to."], "19b74ffbf40e400530e0be2a12e18ba3e00a8977a7c704908bd1a446a036bef9": ["That is one segment out of three.", "You have found the <b>backend</b> segment &mdash; the logic on the server. An application has three parts, and there is one segment commented into each of them. Keep reading the source: the other two are in there, each labelled with the part it belongs to."], "37f02c4b832b54330aa554bb9ec60fc9ce925b6c2591ffc1aaa469edf4916bd2": ["That is one segment out of three.", "You have found the <b>database</b> segment &mdash; where the records are kept. An application has three parts, and there is one segment commented into each of them. Keep reading the source: the other two are in there, each labelled with the part it belongs to."], "f3e59491896dd7ec561a25a60f1b29da014d03b64f956357bf6291cbcf8bac6c": ["That is two segments out of three.", "You have the frontend and the backend. One part of the application is still missing &mdash; go back to the source and find the third."], "20f7794c5a35e7a8c9cef5cffeff3364fcd97a89578367a52326c35fdbb17b58": ["That is two segments out of three.", "You have the frontend and the backend. One part of the application is still missing &mdash; go back to the source and find the third."], "537087faa286f752a601f3830e767dfad14cdb87b5d98775aec69ad7ced6d1c9": ["That is two segments out of three.", "You have the frontend and the database. One part of the application is still missing &mdash; go back to the source and find the third."], "ed18c35a3159d7d36122e979fede753c3adca93783a0b1b99f8f8ac83f9dfcb2": ["That is two segments out of three.", "You have the frontend and the database. One part of the application is still missing &mdash; go back to the source and find the third."], "556d65a01d547af902d1103087551f67037f317c13deb7b2f2150691dd58fb5d": ["That is two segments out of three.", "You have the backend and the database. One part of the application is still missing &mdash; go back to the source and find the third."], "e0287a64b4ed53b6ab095ce9c9d3d17d9edc1346cabf80c435c215583d10e617": ["That is two segments out of three.", "You have the backend and the database. One part of the application is still missing &mdash; go back to the source and find the third."], "a1001988bf43579fca001fb4b7a36b440c0189aaa5af62c12a8649431da8602d": ["You have all three segments \u2014 but not in the right order.", "This is the part that actually tests whether you understood the session. Think about a single request travelling through a real system: which part does a person <b>touch first</b>? Where does that request go <b>next</b> to have its rules applied? And what does that part reach into <b>last</b> to fetch the records? Join them in that order."], "2dc5513481af8be5c7cf20f0e429e8b1b217399a7fe303cb0b8726f0a5a4a03c": ["You have all three segments \u2014 but not in the right order.", "This is the part that actually tests whether you understood the session. Think about a single request travelling through a real system: which part does a person <b>touch first</b>? Where does that request go <b>next</b> to have its rules applied? And what does that part reach into <b>last</b> to fetch the records? Join them in that order."], "78851163f56683b9b26041849ec42c1bd655d11cd517fac7f58289a05b08b3a2": ["You have all three segments \u2014 but not in the right order.", "This is the part that actually tests whether you understood the session. Think about a single request travelling through a real system: which part does a person <b>touch first</b>? Where does that request go <b>next</b> to have its rules applied? And what does that part reach into <b>last</b> to fetch the records? Join them in that order."], "e8194288074b5cc6fa5ecaeaccc53f10d619e6100bff2eaf6930f6dfe14ed562": ["You have all three segments \u2014 but not in the right order.", "This is the part that actually tests whether you understood the session. Think about a single request travelling through a real system: which part does a person <b>touch first</b>? Where does that request go <b>next</b> to have its rules applied? And what does that part reach into <b>last</b> to fetch the records? Join them in that order."], "da1272b55705fa7c4da4e3f4371d9e5dde65843ece0bacca08a727f07bbeecff": ["You have all three segments \u2014 but not in the right order.", "This is the part that actually tests whether you understood the session. Think about a single request travelling through a real system: which part does a person <b>touch first</b>? Where does that request go <b>next</b> to have its rules applied? And what does that part reach into <b>last</b> to fetch the records? Join them in that order."]};
+var CORRECT_H = "f29352a5bd7876e6b0ca98498f4bea2b7adaab7a4f42e85ec1a5afd465b69bef";
+
+function esc(s){return String(s).replace(/[&<>]/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+
+function show(el,kind,head,body){
+  el.className='out show '+kind;
+  el.innerHTML='<div class="hd">'+head+'</div>'+body;
+}
+
+function check(){
+  var el=document.getElementById('out');
+  var typed=document.getElementById('ref').value;
+  var raw=String(typed||'').trim();
+  if(!raw){show(el,'warn','Type something first',
+    'Enter the deploy reference you assembled from the three segments.');return;}
+
+  /* accept the reference however they typed it: spaces, dashes, underscores
+     and capitals are all tidied away, so nobody is failed on punctuation. */
+  var clean=raw.toLowerCase().replace(/[^0-9a-f]/g,'');
+
+  if(/NPG\{/i.test(raw)){
+    show(el,'warn','Drop the NPG{ } wrapper',
+      'That style is retired. Submit the plain reference on its own, with no '+
+      'braces and no letters around it.');
+    return;
+  }
+  if(clean.length===0){
+    show(el,'bad','That does not look like a deploy reference.',
+      'A segment is made of the digits 0-9 and the letters a-f only. Look again '+
+      'at the lines in the source that say <b>deploy segment</b>.');
+    return;
+  }
+
+  if(sha256(clean)===CORRECT_H){
+    var notes=[];
+    if(/[^0-9a-fA-F]/.test(raw)) notes.push('joined them with something in between');
+    if(/[A-F]/.test(raw))        notes.push('used capital letters');
+    var extra = notes.length
+      ? '<p style="margin:10px 0 0"><b>Careful:</b> you '+notes.join(' and ')+
+        '. This desk tidied that up, but the platform will not — it compares '+
+        'your text exactly, and it is case-sensitive. Submit only what is shown '+
+        'above.</p>' : '';
+    show(el,'good','Correct. That is the deploy reference.',
+      '<p style="margin:6px 0 0">You read the source, found a segment in each of '+
+      'the three parts of the application, and joined them in the order a request '+
+      'actually travels. That is a developer\'s first instinct and you now have '+
+      'it.</p>'+
+      '<p style="margin:10px 0 4px"><b>Submit exactly this on '+
+      'eval.nextpathghana.org</b> — lowercase, nothing added:</p>'+
+      '<div class="code">'+esc(clean)+'</div>'+extra+
+      '<p class="muted" style="margin:8px 0 0">Before you go: none of those three '+
+      'segments appeared anywhere on the page itself. Why not — and what does '+
+      'that tell you about the difference between what a page shows and what a '+
+      'page contains?</p>');
+    return;
+  }
+
+  var d=DIAG[sha256(clean)];
+  if(d){show(el,'bad',esc(d[0]),'<p style="margin:6px 0 0">'+d[1]+'</p>');return;}
+
+  show(el,'bad','That is not the deploy reference.',
+    '<p style="margin:6px 0 0">It does not match any of the usual near-misses '+
+    'either. Two things worth checking: have you copied each segment exactly, '+
+    'character for character &mdash; a <b>0</b> and a letter <b>o</b> are easy to '+
+    'confuse &mdash; and have you found all <b>three</b>?</p>'+
+    '<p class="muted" style="margin:8px 0 0">The steps below will get you '+
+    'there.</p>');
+}
+</script></body></html>

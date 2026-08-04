@@ -1,0 +1,104 @@
+============================================================
+  NEXT PATH GHANA
+  Software Engineering  ·  "Build-Based CTF"
+  Session 1 — What is software engineering? + How the web works
+
+  nextpathghana.org
+============================================================
+
+
+READ THIS FIRST. IT TAKES ONE MINUTE.
+
+  There are two folders here, and they are numbered for a
+  reason. Use them in order.
+
+      1_Reproduce_First\     redo what you watched in class
+      2_CTF_Lab\             then capture the flag
+
+  Do not skip ahead. Every year, the students who struggle
+  most are the ones who opened the lab first.
+
+
+STEP 1 — REPRODUCE WHAT YOU WATCHED
+
+  Open the folder:  1_Reproduce_First\
+
+      NPG_Reproduce_Guide_Session01_Software_Engineering_LOCKED.pdf
+
+  In the live class you watched a demonstration. This guide
+  walks you through doing that same thing yourself, on your
+  own laptop, one small step at a time.
+
+  It is not a test. Nothing in it can harm your computer.
+  There is no flag to capture and nothing to submit.
+
+  Go slowly. If a step does not work, read it again before
+  moving on — the guide tells you what you should see after
+  every step, so you always know whether you are on track.
+
+  Finish this before you open anything else.
+
+
+STEP 2 — THE CTF LAB
+
+  Open the folder:  2_CTF_Lab\
+
+      NPG_Software_Engineering_S01_Student_Brief_LOCKED.pdf
+      Lab_Software_Engineering_S01_EliStaffPortal.zip
+
+  Now the real thing. Start with the student brief — it is a
+  PDF and it explains the whole lab, step by step, with a
+  checkpoint after each one.
+
+  Then unzip the lab files and work through them.
+
+  The lab produces an ANSWER. Submit that answer on
+
+      eval.nextpathghana.org
+
+  The answer cannot be guessed, and it cannot be borrowed
+  from a classmate — it only exists if you did the work.
+  That is deliberate. It is also why capturing it means
+  something.
+
+
+WHY THIS ORDER
+
+  The demonstration puts the idea in your hands. The lab
+  asks you to use it on something new.
+
+  Trying the lab first is like being handed a written exam
+  on a subject you have only heard described. You can do
+  it — but you will spend your energy on confusion instead
+  of on learning, and that is not what this programme is
+  for.
+
+  One hour, in the right order, beats three in the wrong one.
+
+
+IF YOU GET STUCK
+
+  Read the "If you get stuck" section of your student brief
+  first — most problems are already answered there.
+
+  If you are still stuck, reach out any time to the team
+  through the support system or your WhatsApp group. Asking
+  is not a weakness. Sitting silently stuck for a week is.
+
+
+A NOTE ON HELPING EACH OTHER
+
+  Explain ideas to each other freely. That is how everybody
+  gets stronger, and we want you doing it.
+
+  Do not pass answers around. Somebody handed the answer
+  gets a string of characters and learns nothing, and you
+  will both know it in the viva.
+
+
+============================================================
+  Next Path Ghana · nextpathghana.org
+
+  — Eli Koffivi Amegan
+    Founder & Curriculum Head · Next Path Ghana
+============================================================

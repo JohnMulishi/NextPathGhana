@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+   ELI STAFF PORTAL  ·  EliMart internal
+   Next Path Ghana  ·  Software Engineering  ·  Session 1
+
+   Well done. You used View Page Source, which is the first thing
+   a developer does when they want to know how something really
+   works. Everything below is the code the browser follows to draw
+   the page you were just looking at.
+
+   NOTE TO WHOEVER PICKS THIS UP NEXT
+   The deploy reference for this release is not stored in one
+   place. Our lead split it across the three parts of the app so
+   that no single part of the system carries the whole thing.
+   You will find one segment in each. Join them in the order the
+   request travels and you have the full reference.
+  ============================================================
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eli Staff Portal &middot; EliMart</title>
+
+<!-- ============================================================
+     FRONTEND  ·  what the user sees
+     This is the part running in your browser right now. Every tag
+     below this line describes something on the screen.
+     deploy segment (frontend) ....... d60502
+     ============================================================ -->
+
+<style>
+ :root{--navy:#0F2044;--gold:#F5C842;--dgold:#C49A1A;--grey:#EEF1F6;--ink:#1a1a1a;}
+ *{box-sizing:border-box}
+ body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+      background:#F4F6FA;color:var(--ink)}
+ header{background:var(--navy);color:#fff;padding:14px 22px;
+        border-bottom:3px solid var(--gold)}
+ header .tag{font-size:11px;letter-spacing:.16em;color:var(--gold);font-weight:700}
+ header h1{margin:3px 0 0;font-size:19px;font-weight:600}
+ .wrap{max-width:760px;margin:0 auto;padding:26px 18px 50px}
+ .card{background:#fff;border:1px solid #dde3ee;border-radius:10px;padding:22px;
+       margin-bottom:16px}
+ h2{margin:0 0 10px;font-size:16px;color:var(--navy)}
+ p{line-height:1.65;margin:0 0 11px;font-size:14.5px}
+ .locked{background:var(--grey);border-left:4px solid var(--dgold);border-radius:8px;
+         padding:16px;font-size:14.5px}
+ .locked b{color:var(--navy)}
+ table{border-collapse:collapse;width:100%;font-size:14px;margin-top:6px}
+ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #eef1f6}
+ th{background:var(--grey);color:var(--navy);font-size:12.5px;letter-spacing:.03em}
+ .muted{color:#6b7280;font-size:13px}
+ footer{background:var(--navy);color:#C6CAD6;font-size:12px;padding:12px 22px;
+        text-align:center}
+ footer b{color:#fff}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="tag">ELIMART &middot; INTERNAL</div>
+  <h1>Eli Staff Portal</h1>
+</header>
+
+<div class="wrap">
+
+  <div class="card">
+    <h2>Welcome to the staff portal</h2>
+    <p>This is an ordinary internal page. A heading, some paragraphs, a table.
+       Nothing here is unusual &mdash; and that is the point. Almost every site
+       you have ever used is made of exactly these pieces underneath.</p>
+    <p>Everything you can see on this screen was drawn from the instructions in
+       this page's source. Nothing more, nothing less.</p>
+  </div>
+
+  <div class="card">
+    <h2>This release</h2>
+    <table>
+      <tr><th>Application</th><th>Environment</th><th>Released</th></tr>
+      <tr><td>Eli Staff Portal</td><td>Staging</td><td>25 July 2026</td></tr>
+    </table>
+    <p class="muted" style="margin-top:12px">Built by the EliMart engineering
+       team following the standard life cycle: plan, design, build, test,
+       release, maintain.</p>
+  </div>
+
+  <div class="card">
+    <h2>Deploy reference</h2>
+    <div class="locked">
+      <b>Not shown on this page.</b><br><br>
+      The deploy reference is recorded in the source, not on the screen &mdash;
+      the way a great many things are. If you are a developer, you already know
+      where to look.
+    </div>
+    <p class="muted" style="margin-top:14px">
+      Hint for whoever is new: what a page <i>shows</i> and what a page
+      <i>contains</i> are not the same thing.
+    </p>
+  </div>
+
+<!-- ============================================================
+     BACKEND  ·  the logic on the server
+     None of this runs in your browser. On a real system this part
+     lives on a server somewhere else entirely, checking passwords
+     and deciding what you are allowed to see. It is shown here as
+     a note only, so you can see where it would sit.
+
+       when a staff member signs in:
+           check the password against the accounts store
+           if it is correct, send the portal page back
+           if it is not, send them back to the sign-in page
+
+     deploy segment (backend) ........ 80721
+     ============================================================ -->
+
+  <div class="card">
+    <h2>The three parts of this app</h2>
+    <p>Every application you will build in this track has the same shape. This
+       page is only the first of the three.</p>
+    <table>
+      <tr><th>Part</th><th>What it does</th><th>Where it runs</th></tr>
+      <tr><td><b>Frontend</b></td><td>What the user sees and touches</td>
+          <td>In the browser</td></tr>
+      <tr><td><b>Backend</b></td><td>The logic and the rules</td>
+          <td>On a server</td></tr>
+      <tr><td><b>Database</b></td><td>Where the information is kept</td>
+          <td>Behind the server</td></tr>
+    </table>
+  </div>
+
+<!-- ============================================================
+     DATABASE  ·  where the data lives
+     The memory of the application. It holds nothing about how the
+     page looks and nothing about the rules - only the records.
+
+       staff_accounts   ( staff_id, name, branch, role )
+       shifts           ( shift_id, staff_id, starts, ends )
+
+     deploy segment (database) ....... d929d
+     ============================================================ -->
+
+  <div class="card">
+    <h2>What you are looking at</h2>
+    <p>A browser asked for this page and got it back. That ask-and-answer,
+       repeated constantly, is the whole web. Open your browser's developer
+       tools and reload a real site to watch it happen.</p>
+    <p class="muted">Next session you will write a page like this yourself,
+       properly &mdash; with structure and style.</p>
+  </div>
+
+</div>
+
+<footer>Next Path Ghana &middot; <b>nextpathghana.org</b> &nbsp;|&nbsp;
+  Powered by <b>Nsesa Technologies Ltd</b> &mdash; nsesatech.com</footer>
+
+<!--
+  ============================================================
+   That is the end of the page.
+
+   Three segments, one in each part of the application. Join them
+   in the order a request actually travels through a system and
+   you have the deploy reference.
+
+   No spaces. No dashes. Nothing between them.
+  ============================================================
+-->
+</body>
+</html>
