@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Eli Tally Page</title>
+</head>
+<body>
+  <h1>Eli Tally Page</h1>
+
+  <p>Total: <span id="total">5</span></p>
+
+  <button id="add">Add 7</button>
+
+  <script>
+    let total = 5;
+    
+    const button = document.getElementById("add")
+    button.addEventListener("click", function () {
+      total = total + 7;
+      document.getElementById("total").textContent = total;
+
+    });
+  </script>
+</body>
+</html>

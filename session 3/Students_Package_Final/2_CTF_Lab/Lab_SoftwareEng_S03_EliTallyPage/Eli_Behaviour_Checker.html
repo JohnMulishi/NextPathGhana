@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eli Behaviour Checker &mdash; Next Path Ghana</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif;
+     background:#0F2044;color:#1a1a1a;padding:26px 14px 60px}
+.wrap{max-width:780px;margin:0 auto}
+header{display:flex;align-items:center;gap:14px;margin-bottom:14px;color:#fff}
+header .org{font-size:19px;font-weight:700;letter-spacing:.4px}
+header .org span{color:#F5C842}
+header .url{font-size:13px;color:#9fb3d4}
+.card{background:#fff;border-radius:12px;padding:26px 26px 30px;
+      box-shadow:0 10px 34px rgba(0,0,0,.28)}
+h1{font-size:27px;color:#0F2044;letter-spacing:-.4px;margin-bottom:4px}
+.sub{font-size:15px;color:#5a6a86;margin-bottom:20px}
+.brief{background:#EEF1F6;border-left:4px solid #0F2044;border-radius:0 8px 8px 0;
+       padding:14px 16px;font-size:14.5px;line-height:1.55;margin-bottom:20px}
+label{display:block;font-weight:700;font-size:14.5px;margin:8px 0 6px;color:#0F2044}
+textarea{width:100%;height:230px;padding:12px 13px;font-size:13px;
+         border:1.5px solid #cfd6e4;border-radius:8px;
+         font-family:'Courier New',monospace;line-height:1.45;resize:vertical}
+textarea:focus{outline:none;border-color:#0F2044;box-shadow:0 0 0 3px rgba(15,32,68,.10)}
+button{margin-top:18px;width:100%;padding:14px;font-size:16px;font-weight:700;
+       background:#0F2044;color:#F5C842;border:0;border-radius:9px;cursor:pointer}
+button:hover{background:#16305f}
+#out{margin-top:20px}
+.box{border-radius:0 9px 9px 0;padding:15px 17px;font-size:14.5px;line-height:1.55}
+.bad{background:#FBEDED;border-left:4px solid #B83232}
+.warn{background:#FBF3D3;border-left:4px solid #C49A1A}
+.good{background:#E8F4ED;border-left:4px solid #1F7A48}
+.box b{display:block;margin-bottom:6px;font-size:15.5px}
+.seq{font-family:'Courier New',monospace;background:rgba(0,0,0,.06);
+     padding:1px 6px;border-radius:4px}
+.flag{margin-top:14px;background:#0F2044;border-radius:9px;padding:16px;
+      text-align:center}
+.flag .lab{color:#9fb3d4;font-size:12.5px;letter-spacing:1.6px;
+           text-transform:uppercase}
+.flag .val{color:#F5C842;font-family:'Courier New',monospace;font-size:26px;
+           font-weight:700;letter-spacing:2px;margin-top:6px;word-break:break-all}
+footer{margin-top:20px;text-align:center;color:#7f93b4;font-size:12px;line-height:1.6}
+#host{position:absolute;left:-9999px;top:-9999px}
+</style></head><body>
+<div class="wrap">
+  <header>
+    <div><div class="org">NEXT PATH <span>GHANA</span></div>
+         <div class="url">nextpathghana.org &middot; Build CTF &middot; Session 3</div></div>
+  </header>
+  <div class="card">
+    <h1>The Eli Behaviour Checker</h1>
+    <div class="sub">Paste your whole page. I will press the button and watch
+      what it does.</div>
+
+    <div class="brief">
+      This does not just look at your page &mdash; it <b>uses</b> it. It loads
+      your page, presses your <b>Add</b> button several times, and reads the
+      total each time. A page that looks right but does nothing will not pass.
+      A page that climbs once and then stops will not pass. Only a real running
+      total does.
+    </div>
+
+    <label for="code">Your page (the whole HTML file)</label>
+    <textarea id="code" spellcheck="false" placeholder="Paste everything from &lt;!DOCTYPE html&gt; to &lt;/html&gt; here"></textarea>
+
+    <button id="go">Press my button and check</button>
+    <div id="out"></div>
+  </div>
+  <div id="host"></div>
+  <footer>
+    Next Path Ghana &middot; nextpathghana.org<br>
+    Lab software by Nsesa Technologies Ltd &middot; nsesatech.com
+  </footer>
+</div>
+<script>
+
+// SHA-256 in plain JavaScript, because crypto.subtle does not exist on a
+// file:// page. Returns an array of 32 bytes.
+function sha256bytes(str){
+  var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,
+  0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,
+  0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,
+  0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+  0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,
+  0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,
+  0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,
+  0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+  0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,
+  0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,
+  0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,
+         0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  // UTF-8 encode
+  var b=[],i,c;
+  for(i=0;i<str.length;i++){
+    c=str.charCodeAt(i);
+    if(c<0x80){b.push(c);}
+    else if(c<0x800){b.push(0xc0|(c>>6),0x80|(c&63));}
+    else{b.push(0xe0|(c>>12),0x80|((c>>6)&63),0x80|(c&63));}
+  }
+  var bitLen=b.length*8;
+  b.push(0x80);
+  while(b.length%64!==56){b.push(0);}
+  for(i=7;i>=0;i--){b.push((bitLen/Math.pow(2,8*i))&0xff);}
+  function rotr(x,n){return (x>>>n)|(x<<(32-n));}
+  var w=new Array(64),a,bb,cc,dd,e,f,g,h,t1,t2,j;
+  for(i=0;i<b.length;i+=64){
+    for(j=0;j<16;j++){
+      w[j]=(b[i+4*j]<<24)|(b[i+4*j+1]<<16)|(b[i+4*j+2]<<8)|b[i+4*j+3];
+    }
+    for(j=16;j<64;j++){
+      var s0=rotr(w[j-15],7)^rotr(w[j-15],18)^(w[j-15]>>>3);
+      var s1=rotr(w[j-2],17)^rotr(w[j-2],19)^(w[j-2]>>>10);
+      w[j]=(w[j-16]+s0+w[j-7]+s1)|0;
+    }
+    a=H[0];bb=H[1];cc=H[2];dd=H[3];e=H[4];f=H[5];g=H[6];h=H[7];
+    for(j=0;j<64;j++){
+      var S1=rotr(e,6)^rotr(e,11)^rotr(e,25);
+      var ch=(e&f)^((~e)&g);
+      t1=(h+S1+ch+K[j]+w[j])|0;
+      var S0=rotr(a,2)^rotr(a,13)^rotr(a,22);
+      var mj=(a&bb)^(a&cc)^(bb&cc);
+      t2=(S0+mj)|0;
+      h=g;g=f;f=e;e=(dd+t1)|0;dd=cc;cc=bb;bb=a;a=(t1+t2)|0;
+    }
+    H[0]=(H[0]+a)|0;H[1]=(H[1]+bb)|0;H[2]=(H[2]+cc)|0;H[3]=(H[3]+dd)|0;
+    H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+  }
+  var out=[];
+  for(i=0;i<8;i++){
+    out.push((H[i]>>>24)&0xff,(H[i]>>>16)&0xff,(H[i]>>>8)&0xff,H[i]&0xff);
+  }
+  return out;
+}
+function toHex(bytes){
+  var s="",i;
+  for(i=0;i<bytes.length;i++){s+=("0"+(bytes[i]&0xff).toString(16)).slice(-2);}
+  return s;
+}
+function sha256hex(str){return toHex(sha256bytes(str));}
+
+
+function decodeDiag(hex, canon){
+  var key = sha256bytes(canon), out = "", i;
+  for (i = 0; i < hex.length; i += 2){
+    var b = parseInt(hex.substr(i,2),16) ^ key[(i/2) % key.length];
+    out += String.fromCharCode(b);
+  }
+  try { return JSON.parse(decodeURIComponent(escape(out))); }
+  catch (e) { return null; }
+}
+
+
+var ANSWER_DIGEST = "322bbfa042281ba0ec2fa07f97da9d8ceee3317dfdff7a72c780f86b3d978c29";
+var SEALED_TOKEN  = "56188f97741828c48e1ec44fa0b8f8bc";
+var DIAG          = {"13346355afa21b9012690ce227c3eb0ea3bce79232e724fdd86c82413cb25e9b": "48163a3adad03be47d1d6d8e07aa982ec2d090f34b940492b609a2314ed72de83356063dc6cc7fbe30452cc062a2886683d292ff508256ddb11fa22e52d77ee867511375dcca74e26649638407b4836fd79c8ee612944c92ad00e6615ed770bb475c02218fca7ae0620c629107b4836bcd9c93fa57c74094ab1cee20459237e833411331ced67ef4322b49a46891ae2ed7d482b24688509cb44ceb321cdb30f861510226cac637b061062c964fa6cb7dc0ce82f75cc74591af0dfb321cc136f464474321c7c73be0600c7a8b48b6982ed5dd8be757c904bcbc08a23553922af37614173adbc377b074007e9153efcb7acbd989b24797409cac09a23654d32abb675c0675cbcb68e07e0875c254ab8479d092c5cf", "3fefb00714a378681e3ff0f5dc17cd7a5e5bb367838d2d0678e72c62eca5015e": "64cde96861d1581c714b9199fc60a20835289308edee482a589344078285722a509fc32777cf11057c569e92f235e15a7c0fdb02a3e3586b1a825e428fcd6030588ad4277bcd581c765ad093b565be0e7e2bc102f0fe0d6716830c1684c06f7e518ac66266831f1a7b48d094bb76a4147e7dde03e2fe453d588e58429fcd6e294ccfc46f71830b09735ad083bd7bb81f7e35dc47eeec59721d950c0a83d221335e81c92760ca150d6d1f9981fc7ebe5a2e29d614f0e8492858b3440398856c3b5e81c32760cb1d486c4a9e9bb579aa5a2a34c706efad44755885490b82c2213d4d8ad17371c7580e6c5a839dfc7ea309373fd647f7e548261b8b45018785643f5c8790737dce1d443e4c9fd5b563ed1c3129d402f7fe0d6f0c940c0d80c121285e83c5623a83330d7b4fd081b472ed0e312fd20ba3e4432619c75a039ecc603c538a90737cc20c4872568690af37822f0a08fa23c6ad596e1dc74f0e85c66a7e599ade6460ca1706321f839afc7eb95a2d2ec111eafb4875588549169bc064301f9fc26267d01d1b301dad", "4043af3e78b190ccf894774a768e47f3f0621e7d6ac2fa0b466058b7e52dfa67": "1b61f6510dc3b0ae8de0032518ae2e80d016761818a7d62b24152c978b428e0f292dc81e11c2b0bb91e6122e56fa28d39916305f46e2d85f2e0578c38a599b0b602dca481dc3b0af90f5192d13ea67d59d067f0e02f9da6232402bd6910d9b13602adb4d58c2e4ad8ae01e2411ae29869d007b0f4ab6927929153fdfc5488c02323a8f4e0ad4e3bfd6b423221ffd679a83426a150fe299642b0d37d9805e8e47262add4d0c9ce0be97f3052b1bae348682126c1419a7c02b311231c38c439d472163c94b16d2e4a597fa573e1eef33d391067a0e4ab6952b32083d9791428e062c63c64d58dfffb8d8e01f2f56fd269e95427f0e4ab69f672a0936d0c55992026021da4a0cdefeec8cfb573803e0679a844c3e3c1eb69b682e4021d8905fda01352dcc4a11defeec8cfb573e1eeb679185166a1204e488783715378c960d990b2920c41258d0fea8d8e01f2f56fe26949542691406aeda7832012ac3c55f9f14302cc15a11dff7e2dac9", "a3b72ae19593d07622a288d88d96bc33258fe505914515bf50b6b2259d39f8f9": "f895738ee0e1f0024dd6e9b4adf5d05a48ed9625f22a67cd35d5c649e419de94c7d65989aeb3b2035682e1acade5c85257fb8061b12367d03d96c64df8198f8bccd94dc1fbe6bd1447d0a6faa1b69e674deac576e52065cc70d4d751ea5c9d9783ce4594e7b3be034fc0edaafeb6dd4140af976cf62d619370c5dd05e4568d8b83d64e85fcfdb75655cdfab3feb89c7150fbc571f92035c838d9de40bd4a9d88d6d24482f0b3b90502cee7afa1b6cb5b4cec8d25fc2074d12396c64df8198c96d7d646c1f7f6b7174c82e9acadecd9414aaf8c6be23170de3496dd43bd588cd9cac359c1e5e1bf0647d0a8abf9f7ce474ce18225e72479ca35989276f84dd88dcbd20a92e1f2a2024bcceff8f9f9c85249af916ab1317dda70d8c748ff5c8ad9d7df4fc1e6e3b5154bc4e1bbece2d55c4baf826ce720669f32d3d44aef5cd898cdce0a91e7f6a30502cae9a8fdf3d2400badb8", "bd4e1dd8fd77724e5eb6797b267655c31e590c667a766208b9184b94c51e9428": "e66c44b78857133c3b96181f421f3ba43e2d64035a051669cb6c22faa23efa5dd02c78aad1571c212a960d13435626b77b29224456564051d66d39b4b171e049d16e7eb4941a103d72961b0e525637ba3e2d64035a011067d77f6bf5a871e146c96e3bb5991601266596100f06113aa66d7979165a141b28cd702eb4ab6bf94ad83c3db18957211a1fe42d28061721e37b386f0e5a06106dca6b67b4ab71e008df373dac951252202bdb1b1e54563cb73e307f4617130366cd383ffbe57ff04c936e49b09857013e3bd55913470575b769362c080f1b006dcb6b71b4aa70f108d43d3daf9512002b7ec2111e06023ab77f352c041f110b66ca346be0ad7bb447c92678aadd1e016e36d90e5b4b0336ab3e3c6d051256127adc6b38b4a47af05b936e5eb09814196e27d90c5b470430e37f3d680f1411427cd17d6be7a07dfb46d96e72b698595013", "c0515761e19899ee21bac6133b75fb4aa7f8e39cbc28a5ef0acaaf312041b814": "9b730e0e94eab99a4ecea77f1b1c886ac4948af1de41cb882aa8d6115429dd34b238300995b8f8834ecfa8671b53962ec68b8ba79c4ad09b2aa3db114224df75ae713615c1ecf18b01cdb47c5512db24d29581f9ce0687c32ae8fb594561df75b022770384ecee8b44d4e66a5400896ac98d8efed95ad6cf6bb8ca11432eca66a532234dc1ebf6ce58d5b3611b149f2ece9684bccb47d78479e48f7355359860a834771689f7f58b01c9a3624e109529c2d890e8dd5ad18a6eeadb5e4f61d07da7396d4195f0fcce55d5b2725755992fc0998dbcdd5c859b62af8f47412dcd71e038234188ebb98344dba8671b01946ae6bca7b09c46ca9b2aabdb115429dd34b6303b1484b8f09a01d3b53356109a24d3d897f39c7bf1ae589e8f57522ed53ae0023215c1ecf18b01c9b27249019224c0d897f3c849c9cf7ea58f4548249872a9232415c1f6ec8343dfb433521bdb3ecf9dc3efcc4dc6c32aa4c0450035d071e02232028ef6fdc003e7", "ef63835b1853f3a01221f4ffce9262f1ecbecdcc8187d32e82f1e95c1c58faca": "b441da346d7392d27701869abefe039285d0aaecf5efb60ef69e9d3d7074daa48017a33a7c379ace75018090eefb16dfce92edeed5efb60ef69e9d3d707889a28014f07b6c3b96806155918feefb168289d2abeceee9f34bf4949b253c2888af9c10ad7b4c3b92d4324887dfaffc42d780cdbcb9eebcee08f08298297363dabd8706f13e38329d80344d878ebbfd599088daedb8eea1a15df38486673c2f9bb9cf0de63e7c36979a32589b8aeef31094cccda8b8f5eebd49a28581393c2c95be8e0fa30f577387c87701878babe242838dcaa5a9f3a7a746e39fc935723b88af8e10ea357f739ad43263addfbafa07d19fcaa8bcafa7874fe994c928743ddaa99a11f13e7627d3d47d559593e2b20395889eb9a4e4a7a05ae781c57c7d369eea9f16f77b6c3b96806044878aa2e642938ddda6e2a3da"};
+var CHECKPOINTS   = [3, 7, 11];
+var BTN_ID = "add";
+var DISP_ID = "total";
+
+function digitsOnly(s){
+  s = String(s).replace(/[^0-9]/g, "");
+  return s === "" ? "0" : s;
+}
+function canonical(values){
+  var out = [], i;
+  for (i = 0; i < values.length; i++){ out.push(digitsOnly(values[i])); }
+  return out.join("|");
+}
+function unsealToken(canon){
+  var key = sha256bytes(canon), out = "", i;
+  for (i = 0; i < SEALED_TOKEN.length; i += 2){
+    var byte = parseInt(SEALED_TOKEN.substr(i,2),16) ^ key[(i/2) % key.length];
+    out += String.fromCharCode(byte);
+  }
+  return out;
+}
+function show(cls, title, body, flag){
+  var h = '<div class="box ' + cls + '"><b>' + title + '</b>' + body + '</div>';
+  if (flag){
+    h += '<div class="flag"><div class="lab">Your flag &mdash; submit this on '
+       + 'eval.nextpathghana.org</div><div class="val" id="flag">'
+       + flag + '</div></div>';
+  }
+  document.getElementById("out").innerHTML = h;
+}
+
+function judge(seq){
+  var canon = canonical(seq);
+  var pretty = '<span class="seq">' + seq.join(' &rarr; ') + '</span>';
+  if (sha256hex(canon) === ANSWER_DIGEST){
+    show("good", "It works &mdash; your page keeps a real running total.",
+         "I pressed the button and your total climbed " + pretty + " at my "
+       + "three checkpoints, exactly as the specification says. You wired a "
+       + "click to a function, kept the total in a value that survives "
+       + "between presses, and updated the display each time. That is "
+       + "interactivity.", unsealToken(canon));
+    return;
+  }
+  var hit = DIAG[sha256hex(canon)];
+  if (hit){
+    var d = decodeDiag(hit, canon);
+    if (d){ show("warn", d[0], d[1] + "<br/><br/>I saw " + pretty
+                 + " as I pressed."); return; }
+  }
+  show("bad", "Not there yet.",
+       "I pressed your button and the total went " + pretty + " at my "
+     + "checkpoints. That is not what a correct running total does. Open the "
+     + "browser console to see any red error lines, check that your button "
+     + "and display use the exact ids the specification gives, and make sure "
+     + "the total is kept in a variable that lives outside the click.");
+}
+
+document.getElementById("go").onclick = function(){
+  var code = document.getElementById("code").value;
+  if (!code.trim()){
+    show("warn", "Paste your page first.",
+         "Copy your whole HTML file &mdash; everything from the doctype to "
+       + "the closing html tag &mdash; into the box, then press the button.");
+    return;
+  }
+  var host = document.getElementById("host");
+  host.innerHTML = "";
+  var f = document.createElement("iframe");
+  /* A plain srcdoc iframe is same-origin, so this checker can inspect the
+     student's page and press its button. It runs offline, and the code is
+     the student's own, on their own machine. */
+  host.appendChild(f);
+  f.onload = function(){
+    var doc = null;
+    try { doc = f.contentDocument || (f.contentWindow && f.contentWindow.document); }
+    catch (e) { doc = null; }
+    if (!doc){
+      show("bad", "I could not open your page.",
+           "Something stopped your page from loading at all. Check it opens "
+         + "on its own by double-clicking it first.");
+      return;
+    }
+    var btn = doc.getElementById(BTN_ID);
+    var disp = doc.getElementById(DISP_ID);
+    if (!btn || !disp){
+      var miss = [];
+      if (!btn) miss.push('a button with id "' + BTN_ID + '"');
+      if (!disp) miss.push('a display with id "' + DISP_ID + '"');
+      show("bad", "I pressed nothing &mdash; I could not find " + miss.join(" or ") + ".",
+           "The specification names those exact ids, and names have to match "
+         + "exactly, capitals and all. Check the spelling of your id "
+         + "attributes. Until the checker can find them, it cannot press or "
+         + "read anything.");
+      return;
+    }
+    var seq = [], pressed = 0, ci, target;
+    try {
+      for (ci = 0; ci < CHECKPOINTS.length; ci++){
+        target = CHECKPOINTS[ci];
+        while (pressed < target){ btn.click(); pressed++; }
+        seq.push(digitsOnly(disp.textContent));
+      }
+    } catch (e) {
+      show("bad", "Your page threw an error while I was pressing the button.",
+           "Open the browser console and press the button yourself once to "
+         + "see the red line. Fix that first, then check again. (" + e + ")");
+      return;
+    }
+    judge(seq);
+  };
+  f.srcdoc = code;
+};
+</script>
+</body></html>
