@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>My Page</title>
+</head>
+<body>
+<h1 id="heading"> Akwaaba - my page </h1>
+<button onclick = "sayHi()">Say hi </button>
+
+<script>
+let greeting = "Akwaaba! You clicked the button.";
+function sayHi(){
+document.getElementById("heading").textContent = greeting;
+}
+</script>
+
+<p id="count">Clicks so far: 0</p>
+<button onclick ="addone()">Click Me</button>
+<script>
+    let count = 0;
+    function addone(){
+        count = count +1;
+        document.getElementById("count").textContent = "clicks so far : " + count;
+    }
+
+</script>
+
+</body>
+</html>

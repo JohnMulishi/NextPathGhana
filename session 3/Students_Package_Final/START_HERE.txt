@@ -1,0 +1,39 @@
+============================================================
+  NEXT PATH GHANA  -  BUILD CTF
+  Software Engineering  -  Session 3
+  The Eli Tally Page
+  nextpathghana.org
+============================================================
+
+  This folder is yours. Work through it in the order the
+  numbered folders give you.
+
+
+  1_Reproduce_First\
+
+     Redo what you watched in class, on your own machine, in a
+     plain text editor and your browser. Nothing to submit.
+     This is how the code becomes yours before it is graded.
+
+
+  2_CTF_Lab\
+
+     The lab you submit. There is no answer to find -- there is
+     a PAGE to build. Start with the brief (the full spec is in
+     it), open starter.html in a text editor, and write the
+     behaviour. Then open Eli_Behaviour_Checker.html, paste your
+     whole page in, and it will press your button and check it.
+
+     NOTHING TO INSTALL. A text editor and a browser is all you
+     need. Open the browser console once before you start -- when
+     your page does nothing and shows no error, the console is
+     where the reason is. And save, THEN refresh.
+
+
+  WHERE TO GET HELP
+
+     Raise a ticket on the support system, or ask in your
+     WhatsApp group.
+
+
+  Lab software by Nsesa Technologies Ltd - nsesatech.com
