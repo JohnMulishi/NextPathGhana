@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eli Commit Desk &mdash; Next Path Ghana</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif;
+     background:#0F2044;color:#1a1a1a;padding:26px 14px 60px}
+.wrap{max-width:760px;margin:0 auto}
+header{display:flex;align-items:center;gap:14px;margin-bottom:14px;color:#fff}
+header .org{font-size:19px;font-weight:700;letter-spacing:.4px}
+header .org span{color:#F5C842}
+header .url{font-size:13px;color:#9fb3d4}
+.card{background:#fff;border-radius:12px;padding:26px 26px 30px;
+      box-shadow:0 10px 34px rgba(0,0,0,.28)}
+h1{font-size:27px;color:#0F2044;letter-spacing:-.4px;margin-bottom:4px}
+.sub{font-size:15px;color:#5a6a86;margin-bottom:20px}
+.brief{background:#EEF1F6;border-left:4px solid #0F2044;border-radius:0 8px 8px 0;
+       padding:14px 16px;font-size:14.5px;line-height:1.55;margin-bottom:22px}
+label{display:block;font-weight:700;font-size:14.5px;margin:16px 0 5px;
+      color:#0F2044}
+label small{display:block;font-weight:400;color:#5a6a86;font-size:13px;
+            margin-top:2px}
+input{width:100%;padding:11px 13px;font-size:16px;border:1.5px solid #cfd6e4;
+      border-radius:8px;font-family:'Courier New',monospace}
+input:focus{outline:none;border-color:#0F2044;box-shadow:0 0 0 3px rgba(15,32,68,.10)}
+button{margin-top:22px;width:100%;padding:14px;font-size:16px;font-weight:700;
+       background:#0F2044;color:#F5C842;border:0;border-radius:9px;cursor:pointer}
+button:hover{background:#16305f}
+#out{margin-top:20px}
+.box{border-radius:0 9px 9px 0;padding:15px 17px;font-size:14.5px;line-height:1.55}
+.bad{background:#FBEDED;border-left:4px solid #B83232}
+.warn{background:#FBF3D3;border-left:4px solid #C49A1A}
+.good{background:#E8F4ED;border-left:4px solid #1F7A48}
+.box b{display:block;margin-bottom:6px;font-size:15.5px}
+.flag{margin-top:14px;background:#0F2044;border-radius:9px;padding:16px;
+      text-align:center}
+.flag .lab{color:#9fb3d4;font-size:12.5px;letter-spacing:1.6px;
+           text-transform:uppercase}
+.flag .val{color:#F5C842;font-family:'Courier New',monospace;font-size:26px;
+           font-weight:700;letter-spacing:2px;margin-top:6px;word-break:break-all}
+footer{margin-top:20px;text-align:center;color:#7f93b4;font-size:12px;
+       line-height:1.6}
+</style></head><body>
+<div class="wrap">
+  <header>
+    <div><div class="org">NEXT PATH <span>GHANA</span></div>
+         <div class="url">nextpathghana.org &middot; Build-Based CTF &middot; Session 4</div></div>
+  </header>
+  <div class="card">
+    <h1>The Eli Commit Desk</h1>
+    <div class="sub">Three answers you get by asking git, in a terminal.</div>
+
+    <div class="brief">
+      Open the <b>eli-ledger</b> repository in a terminal and ask <b>git</b> the
+      three questions below. Spaces and a currency word in front are all fine
+      &mdash; only the number matters. If exactly one of the three is wrong, the
+      Desk will tell you what it thinks your command did. If more than one is
+      off, it will not, because that would hand you the answer by elimination.
+    </div>
+
+    <label>1 &middot; Commits on main
+      <small>How many commits are on the <b>main</b> branch?</small></label>
+    <input id="a1" autocomplete="off" spellcheck="false" inputmode="numeric" placeholder="a whole number">
+
+    <label>2 &middot; Branches in the repo
+      <small>How many branches does this repository have?</small></label>
+    <input id="a2" autocomplete="off" spellcheck="false" inputmode="numeric" placeholder="a whole number">
+
+    <label>3 &middot; The old price
+      <small>The value <b>price.txt</b> held <b>two commits back</b> from the tip
+      of main &mdash; not its value now.</small></label>
+    <input id="a3" autocomplete="off" spellcheck="false" inputmode="numeric" placeholder="a whole number">
+
+    <button id="go">Check my three numbers</button>
+    <div id="out"></div>
+  </div>
+  <footer>
+    Next Path Ghana &middot; nextpathghana.org<br>
+    Lab software by Nsesa Technologies Ltd &middot; nsesatech.com
+  </footer>
+</div>
+<script>
+
+// SHA-256 in plain JavaScript, because crypto.subtle does not exist on a
+// file:// page. Returns an array of 32 bytes.
+function sha256bytes(str){
+  var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,
+  0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,
+  0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,
+  0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+  0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,
+  0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,
+  0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,
+  0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+  0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,
+  0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,
+  0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,
+         0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  // UTF-8 encode
+  var b=[],i,c;
+  for(i=0;i<str.length;i++){
+    c=str.charCodeAt(i);
+    if(c<0x80){b.push(c);}
+    else if(c<0x800){b.push(0xc0|(c>>6),0x80|(c&63));}
+    else{b.push(0xe0|(c>>12),0x80|((c>>6)&63),0x80|(c&63));}
+  }
+  var bitLen=b.length*8;
+  b.push(0x80);
+  while(b.length%64!==56){b.push(0);}
+  for(i=7;i>=0;i--){b.push((bitLen/Math.pow(2,8*i))&0xff);}
+  function rotr(x,n){return (x>>>n)|(x<<(32-n));}
+  var w=new Array(64),a,bb,cc,dd,e,f,g,h,t1,t2,j;
+  for(i=0;i<b.length;i+=64){
+    for(j=0;j<16;j++){
+      w[j]=(b[i+4*j]<<24)|(b[i+4*j+1]<<16)|(b[i+4*j+2]<<8)|b[i+4*j+3];
+    }
+    for(j=16;j<64;j++){
+      var s0=rotr(w[j-15],7)^rotr(w[j-15],18)^(w[j-15]>>>3);
+      var s1=rotr(w[j-2],17)^rotr(w[j-2],19)^(w[j-2]>>>10);
+      w[j]=(w[j-16]+s0+w[j-7]+s1)|0;
+    }
+    a=H[0];bb=H[1];cc=H[2];dd=H[3];e=H[4];f=H[5];g=H[6];h=H[7];
+    for(j=0;j<64;j++){
+      var S1=rotr(e,6)^rotr(e,11)^rotr(e,25);
+      var ch=(e&f)^((~e)&g);
+      t1=(h+S1+ch+K[j]+w[j])|0;
+      var S0=rotr(a,2)^rotr(a,13)^rotr(a,22);
+      var mj=(a&bb)^(a&cc)^(bb&cc);
+      t2=(S0+mj)|0;
+      h=g;g=f;f=e;e=(dd+t1)|0;dd=cc;cc=bb;bb=a;a=(t1+t2)|0;
+    }
+    H[0]=(H[0]+a)|0;H[1]=(H[1]+bb)|0;H[2]=(H[2]+cc)|0;H[3]=(H[3]+dd)|0;
+    H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+  }
+  var out=[];
+  for(i=0;i<8;i++){
+    out.push((H[i]>>>24)&0xff,(H[i]>>>16)&0xff,(H[i]>>>8)&0xff,H[i]&0xff);
+  }
+  return out;
+}
+function toHex(bytes){
+  var s="",i;
+  for(i=0;i<bytes.length;i++){s+=("0"+(bytes[i]&0xff).toString(16)).slice(-2);}
+  return s;
+}
+function sha256hex(str){return toHex(sha256bytes(str));}
+
+
+function decodeDiag(hex, canon){
+  var key = sha256bytes(canon), out = "", i;
+  for (i = 0; i < hex.length; i += 2){
+    var b = parseInt(hex.substr(i,2),16) ^ key[(i/2) % key.length];
+    out += String.fromCharCode(b);
+  }
+  try { return JSON.parse(decodeURIComponent(escape(out))); }
+  catch (e) { return null; }
+}
+
+
+var ANSWER_DIGEST = "c6996c1f1e608a39c67a3d0587315c90e0431fe55b46a04992ce0c08d28afae7";
+var SEALED_TOKEN  = "f4ad5f792b57ec0cf34b093de5043ff4";
+var DIAG          = {"5043b1664a021b630987d83c898f4f2c156bf2de7a0e2548c1f06a5b89151c76": "0b61e0132f716f0a66e9f80da9e63c0c66039dac0e2e4731e19f043ea93371123130d95d6a7b741629eab14ffaea2b0c610397fe08614a3ce1930536e47c6858726f9144096d6e0d7deeb65ba9fb274935079bb01f7d0527a7d05639b7727502702fde01762d795d29e5a11cecf62a0c7c18d2bb1b7d5c68b59f4a3cec613c193e269115226d691725a7ba59eaee3a5f704b86b61f2e532db3894a3de0676f027020de0b276b6f432feabc5dfae7740c610397fe466c1b3aae9f1e7bea7a711b39378d49283c3b1761e6ac1cfafb2e5e610e96fe0e664068b3951a34a93371123130d95d6a6b68436ce6ab45a9fb200c66009bae542e692db5d00d32fd357f19252dc5462c6d694370e8ad06a9b32d12720286fe086b5365ad99192fa93831153f36df126a6f7a0a67bbf75eb7af2149630e80fe1c61572fa484197bfd7d7956362ac3153e22740d6ca9fa61", "6221ea7c31cd049343f9eca7ff7defac78cc76eab8e34e583825b27e30d88e8b": "3903bb0954be70fa2c97cc96df1e80d916b8138e988c20344105c61655f8ede40f4c830842ed70fb228dccc4971c81cb1da8569ed0866e284a4cd11b1efaa2ab4075821d45ed6de0639183d0df108ec201ec1585d58e272c4b058e1c0eace1fe01498f1811bd76fa209cc2d38709d3831af256c28481703f5151920c55aea3e70b529e5c1ce067fc36979887921c86c258e15bcac891273b5d0bc60644e4a1e95c08c65c5fa270b32b969b87921c81d558af1987d58a3a2b1844c01b10b7e0ab0f4083121fed55e6268a98ce9013cf9d58bb1784cc906e3d4e40c00710bbe1e60f489e5c5ea324e72b9cccc58d1c81cf10e0569dd0823a3d4e40c05e56b1e2ee42489e5c52a565fd249c8889dd20", "6d3f30d9ca5037ad0a103c6e23da60d10b195a169af71e6c0ebe7d47fa2501eb": "361d61acaf2343c4657e1c5c03b90fa4656d3f72ba8376092ecc182a955164c6194d51baa13959ca2a62590803bb13f16a393864fb997d04209c5167d81963d50a5644f9a82256c369781c4342e64fb33539367fe9836d4c61d018679f5d75990c1f5cb0a4351b8d3672021c46b70fa56e6a7579e89e790560911026934b3dc40f011cf9be38528d3672021c46b70fa56e342e64fb94750560d94168981b219b02565eadaf22198d43641c0750fa0ebe7f393578ffd7710a2eca1522da57649b021942aabb255896793053194dfa02a36a77397eff84304c4dd108298e0576830c4b10e5a86e50c47e305e1c42b403b937363828ba96720360db5d34924a76984d195dbdab235f962a64540b03b60fb26a757a74e896700f66db0e69d878", "b561a7d509ff465b83a63c56caccbb3e6528fd193d9147d6e2708a77b798a8d4": "ee43f6a06c8c3232ecc81c65eabbde5011089f785efa67b98c15aa14d8f5c5bdc141d3ba66df203ef4881e7aeaeeef56045cdd704eb133be8750fa05defbcdf4da0fc2f56a902b36ead21c38afadc95b170889761dff28a1c256e713d6ebc0ef955dc5eb6e96327bf0ce5321eaa1da570b56cc234de32eb5875efe0fc3a487b68b4f87847c9a352feac95276f9ecda4d0e5bdd7f52e367ea804efe00d8a487b68b41c4ba64922f2ff0865e37a9a7971e594ac3745cf829a8d04ca51589b6889bd30787b770df2935e6865538eaa4d24d11478f601dfd26b88603aa0ed8ed88bbdb41d3bd6cdf3129ecc85b76a5a0df1e1349916c58bf67958d05e40397ecc0b19515ceb96d9a357be0c74e33acb9d7521c12dd255faf2ab78b1ef4458bb7caea9b43fa", "d4854022e00cacf244fe92a1be84e0c8ae1f9460d0c09990b63e0daa8cd6e467": "8fa71157857fd89b2b90b2909ee78fbdc06bf104f0a5eff5c4472dc8feb78a04bca5664f846ddf9a7fdefccecaa48abddd6bb40db1a9f7be94122d88d8be8513f4ec33029464c9d22a8bffc3dbf6c0a7c83ff70fbdadf0e4c51e6cc9feb99714f4b9221c857ac9803dc2bdc380a482bacf71f708f0a9f7b0c256688afeb39408f8a5344a852cdb933ddeaec380e389bc8e6df116fdacf0e3c21e2087edba885bfbe77e028f7e8cce26c0f5c8caa48ca7c93fb94db1acf5ac995c338aefb99109a0f660568869c1dc64aafac49ee089bbcd70e10ea4e0fbe2d7506ec2acbe8514f4e62f4f8d65d8816491f481d7f093e8c168fa40a4a8f8e4965f7fcfacb88b13f4ea2e028d6dc59c6adec3d4dbf794a1c171b451f0a1eafbc51e62c4e0afc406b6ea3556c030cecc299ffbcf82ab82f6943fa802eea7f0e4964c68dca1ba8d14a0a56d0f8363d99c30deffc0d7eadce7cc21ba428d", "de2fad43b3c90895dfc2f3f964cef99e364ef63f7e87574eed6d6d06564fc61a": "850dfc36d6ba7cfcb0acd3ca44bc9cff526e82571ba7273c840e0826373ce673aa0fc430939d47d19e9bdfd90aa18dbe4239991f1de83a2384191e26342ea571f00d8163919d60f4abe29a8a44ba91fb167294011df2253c8803193a792df83aae5dc420d6e92ef8bba380915fee8ef6573ad6031cb9273c840e08282237b226f14d9363dba664f1ace29a9744ba91fb1639994d15ee3929cd191f63336fa875a9038d2cc1e934f7e1a59a8d44bd91f1416e9b5e17e96d3e9f040e63783bbe6ee200cf7d9de959e0bab187900ba0d9ad162f85540da720268c194d6f226ffa78e05ade26d7e97cfaffa096c54bacc7b2163a81505ee4382380041975762da779b5018d17dbac28fab3a6d38f05a28cfb1627851f10e2212b9f4d0169253bfc3ae24d9324dabd28e6b7ad84d909af90f0487ccc4f0cee342bc31915726a60a424fe5dc822d7ba28f0a7a3908d08b7d9e95e2f821f17f377398c1e43240b"};
+
+/* ONE implementation of the canonical form; the design and verify_lab
+   mirror it. Each field reduced to its digits only, so '70', 'GHS 70'
+   and ' 70 ' are all accepted. */
+function canonical(a, b, c){
+  function d(x){
+    var s = String(x).replace(/[^0-9.]/g, "");
+    if (s === "") return "0";
+    var f = parseFloat(s);
+    if (!isNaN(f) && f === Math.floor(f)) return String(Math.round(f));
+    return s.replace(/[^0-9]/g, "") || "0";
+  }
+  return [d(a), d(b), d(c)].join("|");
+}
+
+function unsealToken(canon){
+  var key = sha256bytes(canon), out = "", i;
+  for (i = 0; i < SEALED_TOKEN.length; i += 2){
+    var byte = parseInt(SEALED_TOKEN.substr(i,2),16) ^ key[(i/2) % key.length];
+    out += String.fromCharCode(byte);
+  }
+  return out;
+}
+
+function show(cls, title, body, flag){
+  var h = '<div class="box ' + cls + '"><b>' + title + '</b>' + body + '</div>';
+  if (flag){
+    h += '<div class="flag"><div class="lab">Your flag &mdash; submit this on '
+       + 'eval.nextpathghana.org</div><div class="val" id="flag">'
+       + flag + '</div></div>';
+  }
+  document.getElementById("out").innerHTML = h;
+}
+
+document.getElementById("go").onclick = function(){
+  var a = document.getElementById("a1").value;
+  var b = document.getElementById("a2").value;
+  var c = document.getElementById("a3").value;
+
+  if (!String(a).trim() || !String(b).trim() || !String(c).trim()){
+    show("warn", "All three, please.",
+         "The Desk checks the three numbers together. Put a number in every "
+         + "box and try again.");
+    return;
+  }
+
+  var canon = canonical(a, b, c);
+  if (sha256hex(canon) === ANSWER_DIGEST){
+    show("good", "All three are right &mdash; you asked git well.",
+         "You counted the commits on main, counted the repo&rsquo;s own "
+       + "branches, and went back through history to read a value the file "
+       + "used to hold. The old value was never lost &mdash; git kept every "
+       + "one of them, and you knew how to ask. That is the whole point of "
+       + "version control.",
+         unsealToken(canon));
+    return;
+  }
+
+  var hit = DIAG[sha256hex(canon)];
+  if (hit){
+    var d = decodeDiag(hit, canon);
+    if (d){ show("warn", d[0], d[1]); return; }
+  }
+
+  show("bad", "Not yet &mdash; this is not a slip the Desk recognises.",
+       "When exactly one of the three numbers is off in a way the Desk has "
+     + "seen before, it names it. This is not one of those, which usually "
+     + "means more than one is off at once. The Desk will not narrow two down "
+     + "for you &mdash; that would hand you the answer. Go back to git: "
+     + "reading today&rsquo;s value instead of the old one is where this lab "
+     + "bites.");
+};
+</script>
+</body></html>

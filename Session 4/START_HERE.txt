@@ -1,0 +1,39 @@
+============================================================
+  NEXT PATH GHANA  -  BUILD-BASED CTF
+  Software Engineering  -  Session 4
+  The Eli Commit Log
+  nextpathghana.org
+============================================================
+
+  This folder is yours. Work through it in the order the
+  numbered folders give you.
+
+
+  1_Reproduce_First\
+
+     Review the Lab Preview your facilitator walked you
+     through. Nothing to submit. This is how the git
+     commands become yours before they are graded.
+
+
+  2_CTF_Lab\
+
+     The lab you submit. Open a terminal, cd into eli-ledger,
+     run three git commands, and report three numbers on the
+     Eli Commit Desk.
+
+     NOTHING TO INSTALL beyond git. The Desk is an offline
+     HTML page you open by double-clicking.
+
+     ONE HONEST WARNING: this lab will let you finish and
+     be wrong. Let git do the counting -- do not count by
+     eye. Read the brief.
+
+
+  WHERE TO GET HELP
+
+     Raise a ticket on the support system, or ask in your
+     WhatsApp group.
+
+
+  Lab software by Nsesa Technologies Ltd - nsesatech.com

@@ -1,0 +1,45 @@
+THE ELI RULEBOOK -- Next Path Ghana, Build-Based CTF, Session 5
+================================================================
+
+You have one ordered list of 40 daily meter readings in readings.csv
+(day 1 first, day 40 last). Run the algorithm below over that list,
+in a small program you write yourself, in any language you like.
+
+
+THE ALGORITHM -- follow it exactly, step by step
+
+  1. Read the readings into an ARRAY, in day order (day 1 .. day 40).
+
+  2. Start three things at zero:
+        total = 0        (a running total)
+        high  = 0        (a counter)
+        low   = 0        (a counter)
+
+  3. Walk the array with a LOOP, from the FIRST reading to the LAST,
+     in order. For EACH reading, make ONE decision with if/else:
+
+        IF the reading is 50 OR MORE  (reading >= 50):
+              add the reading to total
+              add 1 to high
+        ELSE (the reading is 49 or less, i.e. reading < 50):
+              leave total unchanged
+              add 1 to low
+
+  4. When the loop has finished the whole list, report three numbers:
+
+        1. total   -- the final running total
+        2. high    -- how many readings took the IF branch (>= 50)
+        3. low     -- how many readings took the ELSE branch (< 50)
+
+
+READ THE BOUNDARY CAREFULLY
+
+  '50 OR MORE' means 50 counts as high. In code that is  >= 50,
+  NOT  > 50. A reading of exactly 50 goes to the IF branch. This is
+  the difference between >= and > , and it changes the answer.
+
+
+THAT IS THE WHOLE RULEBOOK. There is exactly one correct set of three
+numbers. Put them into Eli_Rulebook_Desk.html and press the button.
+
+Lab software by Nsesa Technologies Ltd -- nsesatech.com

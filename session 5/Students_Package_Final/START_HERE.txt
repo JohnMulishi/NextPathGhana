@@ -1,0 +1,43 @@
+============================================================
+  NEXT PATH GHANA  -  BUILD-BASED CTF
+  Software Engineering  -  Session 5
+  The Eli Rulebook
+  nextpathghana.org
+============================================================
+
+  This folder is yours. Work through it in the order the
+  numbered folders give you.
+
+
+  1_Reproduce_First\
+
+     Review the Lab Preview your facilitator walked you
+     through. Nothing to submit. This is how conditionals,
+     loops and arrays become yours before they are graded.
+
+
+  2_CTF_Lab\
+
+     The lab you submit. Write a small program, in any
+     language you like, that reads readings.csv into an
+     array, walks it with a loop, applies the rulebook's
+     if/else, and reports three numbers on the Eli Rulebook
+     Desk.
+
+     NOTHING TO INSTALL beyond a way to run your chosen
+     language. The Desk is an offline HTML page you open
+     by double-clicking.
+
+     ONE HONEST WARNING: this lab will let you finish and
+     be wrong. An off-by-one loop, or > where the rule says
+     >=, never errors -- it just prints a confident wrong
+     number. Read the brief.
+
+
+  WHERE TO GET HELP
+
+     Raise a ticket on the support system, or ask in your
+     WhatsApp group.
+
+
+  Lab software by Nsesa Technologies Ltd - nsesatech.com
